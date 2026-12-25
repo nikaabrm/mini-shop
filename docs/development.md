@@ -40,6 +40,8 @@ Interface in `packages/shared` → DTO → mapper or service → the page that s
 
 Run `pnpm --filter @mini-shop/shared build`, because the apps use its compiled output.
 
+`angular.json` excludes it from prebundling. Otherwise `ng serve` keeps a cached copy and goes on using the old version after a rebuild.
+
 ### Change the database
 
 1. Edit the entity. A new entity must also be added to `database/entities.ts`.
