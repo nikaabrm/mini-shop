@@ -8,5 +8,7 @@ export async function createTestApp(): Promise<INestApplication<App>> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
   const app = moduleRef.createNestApplication<INestApplication<App>>();
   configureApp(app);
-  return app.init();
+  // Listening once lets a test send many requests at the same time.
+  await app.listen(0);
+  return app;
 }

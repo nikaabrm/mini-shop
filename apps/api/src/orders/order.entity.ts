@@ -12,8 +12,10 @@ import {
 } from 'typeorm';
 import { OrderItem } from './order-item.entity.js';
 
+export const CHECKOUT_ID_CONSTRAINT = 'UQ_orders_checkout_id';
+
 @Entity('orders')
-@Unique('UQ_orders_checkout_id', ['checkoutId'])
+@Unique(CHECKOUT_ID_CONSTRAINT, ['checkoutId'])
 @Check('CHK_orders_total', '"total_cents" = "subtotal_cents" + "shipping_cents"')
 export class Order {
   /** A UUID, because orders are readable without signing in and must not be guessable. */
