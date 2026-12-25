@@ -3,8 +3,8 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
-import { createTestApp } from './support/create-test-app.js';
-import { resetDatabase } from './support/reset-database.js';
+import { createTestApp } from './support/create-test-app.ts';
+import { resetDatabase } from './support/reset-database.ts';
 
 describe('products and cart', () => {
   let app: INestApplication<App>;

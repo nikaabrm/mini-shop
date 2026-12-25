@@ -7,10 +7,10 @@ import {
   In,
   QueryFailedError,
 } from 'typeorm';
-import { calculateTotals } from '../pricing/calculate-totals.js';
-import { Product } from '../products/product.entity.js';
-import { insufficientStock, invalidOrderStatus, priceChanged } from './order.errors.js';
-import { CHECKOUT_ID_CONSTRAINT, Order } from './order.entity.js';
+import { calculateTotals } from '../pricing/calculate-totals.ts';
+import { Product } from '../products/product.entity.ts';
+import { insufficientStock, invalidOrderStatus, priceChanged } from './order.errors.ts';
+import { CHECKOUT_ID_CONSTRAINT, Order } from './order.entity.ts';
 
 @Injectable()
 export class OrdersService {

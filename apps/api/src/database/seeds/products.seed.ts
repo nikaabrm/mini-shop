@@ -1,4 +1,4 @@
-import type { Product } from '../../products/product.entity.js';
+import type { Product } from '../../products/product.entity.ts';
 
 /** Includes a sold-out product and a last-one-left product to show the stock rules. */
 export const productSeeds: Omit<Product, 'id'>[] = [

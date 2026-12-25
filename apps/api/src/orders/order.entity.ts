@@ -10,7 +10,7 @@ import {
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
-import { OrderItem } from './order-item.entity.js';
+import { OrderItem } from './order-item.entity.ts';
 
 export const CHECKOUT_ID_CONSTRAINT = 'UQ_orders_checkout_id';
 

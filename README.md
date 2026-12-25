@@ -80,6 +80,7 @@ Everything happens in one database transaction, so an order is either complete o
 - **Money is stored as integer cents**, because decimal fractions are not exact in floating point.
 - **Order items keep the name and price from the moment of purchase**, so later product changes do not rewrite old orders.
 - **The cart lives in the browser.** Without accounts, a server-side cart would add tables and clean-up without helping the user.
+- **Stock is checked at checkout and reserved when the order is placed.** Changing a quantity in the cart sends no request. Opening the checkout asks for current prices and stock, and returns the user to the cart if something ran out. Placing the order checks again under a lock.
 - **The database enforces the rules too.** Constraints forbid negative stock, wrong totals and duplicate checkouts, even if the code has a bug.
 - **Order ids are random UUIDs.** Orders can be opened without signing in, so the ids must not be guessable.
 

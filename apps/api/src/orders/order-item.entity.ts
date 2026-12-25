@@ -8,8 +8,8 @@ import {
   type Relation,
   Unique,
 } from 'typeorm';
-import { Product } from '../products/product.entity.js';
-import { Order } from './order.entity.js';
+import { Product } from '../products/product.entity.ts';
+import { Order } from './order.entity.ts';
 
 @Entity('order_items')
 @Unique('UQ_order_items_order_product', ['orderId', 'productId'])

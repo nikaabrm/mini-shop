@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -53,6 +53,14 @@ export class CheckoutPage {
   protected readonly problem = signal('');
   protected readonly canSubmit = computed(() => this.pricing.canOrder() && !this.isPlacing());
 
+  constructor() {
+    effect(() => {
+      if (this.pricing.hasShortage()) {
+        this.returnToCart();
+      }
+    });
+  }
+
   protected isInvalid(field: keyof typeof this.form.controls): boolean {
     const control = this.form.controls[field];
     return control.invalid && control.touched;
@@ -80,6 +88,11 @@ export class CheckoutPage {
       });
   }
 
+  /** The cart page loads the current stock and shows which products are short. */
+  private returnToCart(): void {
+    void this.router.navigate(['/cart'], { replaceUrl: true });
+  }
+
   private async showOrder({ id }: OrderResponse): Promise<void> {
     // Going back must not reopen a finished checkout.
     await this.router.navigate(['/orders', id], { replaceUrl: true });
@@ -90,8 +103,7 @@ export class CheckoutPage {
     this.isPlacing.set(false);
     switch (getConflictCode(error)) {
       case ErrorCode.InsufficientStock:
-        // The cart page loads the current stock and shows which products are short.
-        void this.router.navigate(['/cart']);
+        this.returnToCart();
         break;
       case ErrorCode.PriceChanged:
         this.problem.set('The total has changed. Check the new total and order again.');

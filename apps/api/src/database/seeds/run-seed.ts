@@ -1,5 +1,5 @@
-import dataSource from '../data-source.js';
-import { seedProducts } from './seed-products.js';
+import dataSource from '../data-source.ts';
+import { seedProducts } from './seed-products.ts';
 
 await dataSource.initialize();
 try {

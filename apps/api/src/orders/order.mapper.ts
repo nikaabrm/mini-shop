@@ -1,5 +1,5 @@
 import type { OrderResponse } from '@mini-shop/shared';
-import type { Order } from './order.entity.js';
+import type { Order } from './order.entity.ts';
 
 export function toOrderResponse(order: Order): OrderResponse {
   return {

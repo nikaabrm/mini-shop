@@ -15,17 +15,16 @@ describe('CartPage', () => {
     cart.setQuantity(mug.id, 2);
   });
 
-  it('shows the server total and asks for a new one when a quantity changes', async () => {
+  it('updates the subtotal without a request when a quantity changes', async () => {
     const page = render(CartPage);
     const sent = await page.respond(QUOTE_URL, mugQuote(2));
     expect(sent).toEqual({ items: [{ productId: mug.id, quantity: 2 }] });
-    expect(page.text).toContain('$33.00');
+    expect(page.text).toContain('Subtotal $28.00');
 
     page.click('Add one Ceramic mug');
-    expect(page.button('Go to checkout').disabled).toBe(true);
-    await page.respond(QUOTE_URL, mugQuote(3));
 
-    expect(page.text).toContain('$47.00');
+    page.http.expectNone(QUOTE_URL);
+    expect(page.text).toContain('Subtotal $42.00');
     expect(page.button('Go to checkout').disabled).toBe(false);
     expect(page.button('Add one Ceramic mug').disabled).toBe(true);
   });
@@ -37,8 +36,20 @@ describe('CartPage', () => {
     expect(page.button('Go to checkout').disabled).toBe(true);
 
     page.click('Remove one Ceramic mug');
-    await page.respond(QUOTE_URL, mugQuote(1, 1));
 
+    page.http.expectNone(QUOTE_URL);
+    expect(page.button('Go to checkout').disabled).toBe(false);
+  });
+
+  it('can load the cart again after a failure', async () => {
+    const page = render(CartPage);
+    await page.respond(QUOTE_URL, {}, 500);
+    expect(page.text).toContain('We could not load your cart');
+
+    page.click('Try again');
+    await page.respond(QUOTE_URL, mugQuote(2));
+
+    expect(page.text).not.toContain('We could not load your cart');
     expect(page.button('Go to checkout').disabled).toBe(false);
   });
 
@@ -53,9 +64,9 @@ describe('CartPage', () => {
     cart.add(99);
     const page = render(CartPage);
     await page.respond(QUOTE_URL, { ...mugQuote(2), missingProductIds: [99] });
-    const sent = await page.respond(QUOTE_URL, mugQuote(2));
 
-    expect(sent).toEqual({ items: [{ productId: mug.id, quantity: 2 }] });
+    page.http.expectNone(QUOTE_URL);
+    expect(cart.items()).toEqual([{ productId: mug.id, quantity: 2 }]);
     expect(page.text).toContain('no longer sold');
   });
 });

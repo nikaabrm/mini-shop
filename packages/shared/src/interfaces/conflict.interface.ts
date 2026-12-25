@@ -1,4 +1,4 @@
-import type { ErrorCode } from '../enums/error-code.enum.js';
+import type { ErrorCode } from '../enums/error-code.enum.ts';
 
 export interface StockShortage {
   productId: number;

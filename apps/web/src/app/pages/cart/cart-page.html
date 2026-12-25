@@ -9,7 +9,7 @@
   <a class="button browse" routerLink="/">Browse products</a>
 } @else {
   @if (pricing.hasFailed()) {
-    <p class="notice" role="alert">We could not update the total.</p>
+    <p class="notice" role="alert">We could not load your cart.</p>
     <button type="button" class="button" (click)="pricing.reload()">Try again</button>
   }
   @if (pricing.hasShortage()) {
@@ -18,7 +18,7 @@
     </p>
   }
 
-  @if (pricing.quote(); as quote) {
+  @if (pricing.quote()) {
     <ul>
       @for (line of pricing.lines(); track line.productId) {
         @let quantity = cart.quantityOf(line.productId);
@@ -62,7 +62,10 @@
         </li>
       }
     </ul>
-    <app-totals [totals]="quote" [class.stale]="pricing.isLoading() || pricing.hasFailed()" />
+    <div class="subtotal">
+      <strong>Subtotal {{ subtotalCents() | money }}</strong>
+      <div class="muted">Shipping is added at checkout.</div>
+    </div>
     <div class="actions">
       <button
         type="button"

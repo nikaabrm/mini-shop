@@ -3,7 +3,7 @@ import {
   FREE_SHIPPING_THRESHOLD_CENTS,
   SHIPPING_FEE_CENTS,
 } from '@mini-shop/shared';
-import type { PricedLine } from './priced-line.interface.js';
+import type { PricedLine } from './priced-line.interface.ts';
 
 /** The only place where totals are calculated, for both the cart and the order. */
 export function calculateTotals(lines: PricedLine[]): CartTotals {

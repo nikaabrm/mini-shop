@@ -3,6 +3,7 @@
     "target": "ES2022",
     "module": "nodenext",
     "moduleResolution": "nodenext",
+    "rewriteRelativeImportExtensions": true,
     "strict": true,
     "declaration": true,
     "isolatedModules": true,

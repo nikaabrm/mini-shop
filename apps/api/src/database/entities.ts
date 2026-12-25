@@ -1,5 +1,5 @@
-import { OrderItem } from '../orders/order-item.entity.js';
-import { Order } from '../orders/order.entity.js';
-import { Product } from '../products/product.entity.js';
+import { OrderItem } from '../orders/order-item.entity.ts';
+import { Order } from '../orders/order.entity.ts';
+import { Product } from '../products/product.entity.ts';
 
 export const entities = [Product, Order, OrderItem];

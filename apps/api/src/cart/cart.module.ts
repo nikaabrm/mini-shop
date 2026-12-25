@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { ProductsModule } from '../products/products.module.js';
-import { CartController } from './cart.controller.js';
-import { CartService } from './cart.service.js';
+import { ProductsModule } from '../products/products.module.ts';
+import { CartController } from './cart.controller.ts';
+import { CartService } from './cart.service.ts';
 
 @Module({
   imports: [ProductsModule],

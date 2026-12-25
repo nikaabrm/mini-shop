@@ -1,7 +1,7 @@
 import { NestFactory } from '@nestjs/core';
-import { DEFAULT_PORT } from './app.constants.js';
-import { AppModule } from './app.module.js';
-import { configureApp } from './app.setup.js';
+import { DEFAULT_PORT } from './app.constants.ts';
+import { AppModule } from './app.module.ts';
+import { configureApp } from './app.setup.ts';
 
 const app = await NestFactory.create(AppModule);
 configureApp(app);

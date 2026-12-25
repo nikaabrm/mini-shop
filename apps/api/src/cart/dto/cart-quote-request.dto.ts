@@ -2,7 +2,7 @@ import { type CartQuoteRequest, MAX_CART_LINES } from '@mini-shop/shared';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, ArrayNotEmpty, ArrayUnique, IsArray, ValidateNested } from 'class-validator';
-import { CartItemDto } from './cart-item.dto.js';
+import { CartItemDto } from './cart-item.dto.ts';
 
 export class CartQuoteRequestDto implements CartQuoteRequest {
   @ApiProperty({ type: [CartItemDto] })

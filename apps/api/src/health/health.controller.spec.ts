@@ -1,4 +1,4 @@
-import { HealthController } from './health.controller.js';
+import { HealthController } from './health.controller.ts';
 
 describe('HealthController', () => {
   it('reports that the API is up', () => {

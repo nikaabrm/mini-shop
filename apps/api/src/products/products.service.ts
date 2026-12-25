@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
-import { Product } from './product.entity.js';
+import { Product } from './product.entity.ts';
 
 @Injectable()
 export class ProductsService {

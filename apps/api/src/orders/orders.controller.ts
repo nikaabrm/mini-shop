@@ -16,11 +16,11 @@ import {
   ApiOkResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { ConflictResponseDto } from '../common/conflict.dto.js';
-import { CreateOrderRequestDto } from './dto/create-order-request.dto.js';
-import { OrderResponseDto } from './dto/order-response.dto.js';
-import { toOrderResponse } from './order.mapper.js';
-import { OrdersService } from './orders.service.js';
+import { ConflictResponseDto } from '../common/conflict.dto.ts';
+import { CreateOrderRequestDto } from './dto/create-order-request.dto.ts';
+import { OrderResponseDto } from './dto/order-response.dto.ts';
+import { toOrderResponse } from './order.mapper.ts';
+import { OrdersService } from './orders.service.ts';
 
 @ApiTags('orders')
 @Controller('orders')

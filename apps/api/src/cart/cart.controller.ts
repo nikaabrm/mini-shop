@@ -1,8 +1,8 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ApiBadRequestResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { CartService } from './cart.service.js';
-import { CartQuoteRequestDto } from './dto/cart-quote-request.dto.js';
-import { CartQuoteResponseDto } from './dto/cart-quote-response.dto.js';
+import { CartService } from './cart.service.ts';
+import { CartQuoteRequestDto } from './dto/cart-quote-request.dto.ts';
+import { CartQuoteResponseDto } from './dto/cart-quote-response.dto.ts';
 
 @ApiTags('cart')
 @Controller('cart')

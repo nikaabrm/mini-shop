@@ -33,6 +33,11 @@
   text-align: end;
 }
 
-.stale {
-  opacity: 0.5;
+.subtotal {
+  margin: 16px 0;
+  text-align: end;
+}
+
+.subtotal strong {
+  font-size: 19px;
 }

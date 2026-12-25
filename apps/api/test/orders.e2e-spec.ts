@@ -10,10 +10,10 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
-import { Order } from '../src/orders/order.entity.js';
-import { Product } from '../src/products/product.entity.js';
-import { createTestApp } from './support/create-test-app.js';
-import { resetDatabase } from './support/reset-database.js';
+import { Order } from '../src/orders/order.entity.ts';
+import { Product } from '../src/products/product.entity.ts';
+import { createTestApp } from './support/create-test-app.ts';
+import { resetDatabase } from './support/reset-database.ts';
 
 describe('orders', () => {
   let app: INestApplication<App>;

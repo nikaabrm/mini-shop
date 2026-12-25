@@ -60,8 +60,16 @@ describe('CheckoutPage', () => {
     page.click('Place order');
     await page.respond('/api/orders', { code: ErrorCode.InsufficientStock }, 409);
 
-    expect(navigate()).toHaveBeenCalledWith(['/cart']);
+    expect(navigate()).toHaveBeenCalledWith(['/cart'], { replaceUrl: true });
     expect(cart.count()).toBe(2);
+  });
+
+  it('returns to the cart at once when the stock is already short', async () => {
+    const latePage = render(CheckoutPage);
+    expect(navigate()).not.toHaveBeenCalled();
+    await latePage.respond('/api/cart/quote', mugQuote(2, 1));
+
+    expect(navigate()).toHaveBeenCalledWith(['/cart'], { replaceUrl: true });
   });
 
   it('shows the new total when the price changed', async () => {

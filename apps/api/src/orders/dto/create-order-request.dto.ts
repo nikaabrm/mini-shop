@@ -7,7 +7,7 @@ import {
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsEmail, IsInt, IsNotEmpty, IsString, IsUUID, MaxLength, Min } from 'class-validator';
-import { CartQuoteRequestDto } from '../../cart/dto/cart-quote-request.dto.js';
+import { CartQuoteRequestDto } from '../../cart/dto/cart-quote-request.dto.ts';
 
 const Trim = () =>
   Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value));

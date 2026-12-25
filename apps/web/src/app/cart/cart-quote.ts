@@ -13,18 +13,22 @@ import { CART_QUOTE_URL } from '../api/api.constants';
 import { CartStore } from './cart-store';
 
 /**
- * Asks the server to price the cart again whenever the cart changes.
- * Pages provide it themselves, so it only runs while a page needs it.
+ * Asks the server for current prices, stock and totals when a page opens or calls reload().
+ * Changing a quantity sends nothing: until an order is placed, the cart is only a wish.
  */
 @Injectable()
 export class CartQuote {
   private readonly cart = inject(CartStore);
 
-  private readonly resource = httpResource<CartQuoteResponse>(() =>
-    this.cart.isEmpty()
+  /** The items to price. A copy, so that later cart changes do not send a request. */
+  private readonly requestedItems = signal(this.cart.items());
+
+  private readonly resource = httpResource<CartQuoteResponse>(() => {
+    const items = this.requestedItems();
+    return items.length === 0
       ? undefined
-      : { url: CART_QUOTE_URL, method: 'POST', body: { items: this.cart.items() } },
-  );
+      : { url: CART_QUOTE_URL, method: 'POST', body: { items } };
+  });
 
   /** Keeps the previous quote while a new one is loading, so the page does not flicker. */
   readonly quote = linkedSignal<CartQuoteResponse | undefined, CartQuoteResponse | undefined>({
@@ -66,6 +70,7 @@ export class CartQuote {
   }
 
   reload(): void {
-    this.resource.reload();
+    // A new array counts as a change even when the items are the same.
+    this.requestedItems.set([...this.cart.items()]);
   }
 }

@@ -1,6 +1,6 @@
 import { type INestApplication, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { API_DOCS_PATH, API_PREFIX } from './app.constants.js';
+import { API_DOCS_PATH, API_PREFIX } from './app.constants.ts';
 
 /** Shared by main.ts and the end-to-end tests, so both run the same configuration. */
 export function configureApp(app: INestApplication): void {

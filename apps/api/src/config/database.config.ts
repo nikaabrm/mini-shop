@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DataSourceOptions } from 'typeorm';
-import { entities } from '../database/entities.js';
-import { migrations } from '../database/migrations/index.js';
+import { entities } from '../database/entities.ts';
+import { migrations } from '../database/migrations/index.ts';
 
 const ROOT_ENV_FILE = join(import.meta.dirname, '../../../../.env');
 

@@ -1,4 +1,4 @@
-import { calculateTotals } from './calculate-totals.js';
+import { calculateTotals } from './calculate-totals.ts';
 
 describe('calculateTotals', () => {
   it('adds up the lines and the shipping fee', () => {

@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { CartModule } from './cart/cart.module.js';
-import { DatabaseModule } from './database/database.module.js';
-import { HealthModule } from './health/health.module.js';
-import { OrdersModule } from './orders/orders.module.js';
-import { ProductsModule } from './products/products.module.js';
+import { CartModule } from './cart/cart.module.ts';
+import { DatabaseModule } from './database/database.module.ts';
+import { HealthModule } from './health/health.module.ts';
+import { OrdersModule } from './orders/orders.module.ts';
+import { ProductsModule } from './products/products.module.ts';
 
 @Module({
   imports: [DatabaseModule, HealthModule, ProductsModule, CartModule, OrdersModule],

@@ -1,5 +1,5 @@
-import type { OrderStatus } from '../enums/order-status.enum.js';
-import type { CartItemRequest, CartTotals } from './cart.interface.js';
+import type { OrderStatus } from '../enums/order-status.enum.ts';
+import type { CartItemRequest, CartTotals } from './cart.interface.ts';
 
 export interface CreateOrderRequest {
   /** Generated once per checkout. Sending it again returns the same order. */

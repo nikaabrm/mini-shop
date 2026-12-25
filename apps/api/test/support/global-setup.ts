@@ -1,5 +1,5 @@
 import { DataSource } from 'typeorm';
-import { getDatabaseOptions } from '../../src/config/database.config.js';
+import { getDatabaseOptions } from '../../src/config/database.config.ts';
 
 const TEST_DATABASE = 'shop_test';
 

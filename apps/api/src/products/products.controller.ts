@@ -1,7 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { ProductResponseDto } from './dto/product-response.dto.js';
-import { ProductsService } from './products.service.js';
+import { ProductResponseDto } from './dto/product-response.dto.ts';
+import { ProductsService } from './products.service.ts';
 
 @ApiTags('products')
 @Controller('products')

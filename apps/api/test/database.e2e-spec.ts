@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { OrderStatus } from '@mini-shop/shared';
 import { DataSource } from 'typeorm';
-import { getDatabaseOptions } from '../src/config/database.config.js';
-import { productSeeds } from '../src/database/seeds/products.seed.js';
-import { seedProducts } from '../src/database/seeds/seed-products.js';
-import { Order } from '../src/orders/order.entity.js';
-import { Product } from '../src/products/product.entity.js';
-import { resetDatabase } from './support/reset-database.js';
+import { getDatabaseOptions } from '../src/config/database.config.ts';
+import { productSeeds } from '../src/database/seeds/products.seed.ts';
+import { seedProducts } from '../src/database/seeds/seed-products.ts';
+import { Order } from '../src/orders/order.entity.ts';
+import { Product } from '../src/products/product.entity.ts';
+import { resetDatabase } from './support/reset-database.ts';
 
 describe('database', () => {
   let dataSource: DataSource;

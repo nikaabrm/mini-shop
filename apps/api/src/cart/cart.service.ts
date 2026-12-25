@@ -1,7 +1,7 @@
 import type { CartItemRequest, CartQuoteLine, CartQuoteResponse } from '@mini-shop/shared';
 import { Injectable } from '@nestjs/common';
-import { calculateTotals } from '../pricing/calculate-totals.js';
-import { ProductsService } from '../products/products.service.js';
+import { calculateTotals } from '../pricing/calculate-totals.ts';
+import { ProductsService } from '../products/products.service.ts';
 
 @Injectable()
 export class CartService {

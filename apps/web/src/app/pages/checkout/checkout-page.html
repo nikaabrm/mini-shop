@@ -11,10 +11,8 @@
     <p class="notice" role="alert">We could not load the total.</p>
     <button type="button" class="button" (click)="pricing.reload()">Try again</button>
   }
-  @if (pricing.hasShortage()) {
-    <p class="notice" role="alert">
-      Some products do not have enough stock. <a routerLink="/cart">Update your cart</a>
-    </p>
+  @if (pricing.hasRemovedMissing()) {
+    <p class="notice" role="alert">Some products are no longer sold and were removed.</p>
   }
 
   <form [formGroup]="form" (ngSubmit)="placeOrder()" novalidate>
