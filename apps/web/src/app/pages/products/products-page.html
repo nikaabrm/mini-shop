@@ -1,0 +1,44 @@
+<h1>Products</h1>
+
+@if (products.hasValue()) {
+  <ul>
+    @for (product of products.value(); track product.id) {
+      <li>
+        <img src="products/{{ product.slug }}.svg" alt="" width="160" height="110" />
+        <h2>{{ product.name }}</h2>
+        <p class="muted">{{ product.description }}</p>
+        <p class="price">{{ product.priceCents | money }}</p>
+        <p class="muted">
+          @if (product.stock > 0) {
+            {{ product.stock }} in stock
+            @if (cart.quantityOf(product.id); as quantity) {
+              · {{ quantity }} in cart
+            }
+          } @else {
+            Out of stock
+          }
+        </p>
+        <button
+          type="button"
+          class="button"
+          [disabled]="!canAdd(product)"
+          [attr.aria-label]="'Add ' + product.name + ' to cart'"
+          (click)="cart.add(product.id)"
+        >
+          @if (product.stock === 0) {
+            Out of stock
+          } @else if (canAdd(product)) {
+            Add to cart
+          } @else {
+            All in cart
+          }
+        </button>
+      </li>
+    }
+  </ul>
+} @else if (products.error()) {
+  <p class="notice" role="alert">We could not load the products.</p>
+  <button type="button" class="button" (click)="products.reload()">Try again</button>
+} @else {
+  <p class="muted" role="status">Loading products…</p>
+}

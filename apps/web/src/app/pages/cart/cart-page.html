@@ -1,0 +1,79 @@
+<h1>Cart</h1>
+
+@if (pricing.hasRemovedMissing()) {
+  <p class="notice" role="alert">Some products are no longer sold and were removed.</p>
+}
+
+@if (cart.isEmpty()) {
+  <p class="muted">Your cart is empty.</p>
+  <a class="button browse" routerLink="/">Browse products</a>
+} @else {
+  @if (pricing.hasFailed()) {
+    <p class="notice" role="alert">We could not update the total.</p>
+    <button type="button" class="button" (click)="pricing.reload()">Try again</button>
+  }
+  @if (pricing.hasShortage()) {
+    <p class="notice" role="alert">
+      Some products do not have enough stock. Update your cart to continue.
+    </p>
+  }
+
+  @if (pricing.quote(); as quote) {
+    <ul>
+      @for (line of pricing.lines(); track line.productId) {
+        @let quantity = cart.quantityOf(line.productId);
+        <li class="line">
+          <div>
+            <strong>{{ line.name }}</strong>
+            <div class="muted">{{ line.unitPriceCents | money }}</div>
+            @if (quantity > line.availableStock) {
+              <div class="warning">
+                {{ line.availableStock ? 'Only ' + line.availableStock + ' left' : 'Out of stock' }}
+              </div>
+            }
+          </div>
+          <div class="quantity">
+            <button
+              type="button"
+              [attr.aria-label]="'Remove one ' + line.name"
+              (click)="cart.setQuantity(line.productId, quantity - 1)"
+            >
+              −
+            </button>
+            <span aria-live="polite">{{ quantity }}</span>
+            <button
+              type="button"
+              [attr.aria-label]="'Add one ' + line.name"
+              [disabled]="!canAddMore(line)"
+              (click)="cart.setQuantity(line.productId, quantity + 1)"
+            >
+              +
+            </button>
+          </div>
+          <strong class="amount">{{ line.unitPriceCents * quantity | money }}</strong>
+          <button
+            type="button"
+            class="button secondary"
+            [attr.aria-label]="'Remove ' + line.name"
+            (click)="cart.remove([line.productId])"
+          >
+            Remove
+          </button>
+        </li>
+      }
+    </ul>
+    <app-totals [totals]="quote" [class.stale]="pricing.isLoading() || pricing.hasFailed()" />
+    <div class="actions">
+      <button
+        type="button"
+        class="button"
+        [disabled]="!pricing.canOrder()"
+        (click)="goToCheckout()"
+      >
+        Go to checkout
+      </button>
+    </div>
+  } @else if (pricing.isLoading()) {
+    <p class="muted" role="status">Loading your cart…</p>
+  }
+}

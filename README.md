@@ -4,7 +4,7 @@ A small full-stack checkout: browse products, manage a cart and place orders.
 
 **Stack:** Angular, NestJS, PostgreSQL and TypeScript in a pnpm monorepo.
 
-> Work in progress. The project foundation is in place; as is the database; the shop features come next.
+> Work in progress. The shop works end to end; the design notes come next.
 
 ## Run it locally
 
@@ -18,7 +18,7 @@ pnpm dev
 
 `pnpm db:setup` starts PostgreSQL, creates the tables and adds sample products.
 
-The defaults work as they are. To change a port or the database login, copy `.env.example` to `.env`.
+The defaults work as they are. To change the database port or login, copy `.env.example` to `.env`.
 
 - Web: http://localhost:4200
 - API documentation (Swagger): http://localhost:3000/api/docs

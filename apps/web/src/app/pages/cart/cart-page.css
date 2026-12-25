@@ -1,0 +1,38 @@
+.browse {
+  margin-top: 16px;
+}
+
+.quantity {
+  display: flex;
+  align-items: center;
+}
+
+.quantity button {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--line);
+  border-radius: 9px;
+  background: none;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.quantity button:disabled {
+  color: var(--soft);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.quantity span {
+  min-width: 36px;
+  text-align: center;
+}
+
+.amount {
+  min-width: 80px;
+  text-align: end;
+}
+
+.stale {
+  opacity: 0.5;
+}

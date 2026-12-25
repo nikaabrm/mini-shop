@@ -1,5 +1,8 @@
 <header>
-  <h1>Mini Shop</h1>
+  <nav aria-label="Main">
+    <a class="logo" routerLink="/">Mini Shop</a>
+    <a routerLink="/cart">Cart ({{ cart.count() }})</a>
+  </nav>
 </header>
 <main>
   <router-outlet />

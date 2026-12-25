@@ -1,0 +1,23 @@
+.status {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 99px;
+  background: var(--amber);
+  color: #111;
+  font-weight: 800;
+}
+
+.status.paid {
+  background: #007a45;
+  color: #fff;
+}
+
+.status.cancelled {
+  background: #444;
+  color: #fff;
+}
+
+.address {
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}

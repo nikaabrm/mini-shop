@@ -1,0 +1,45 @@
+@if (order.hasValue()) {
+  @let current = order.value();
+  <h1>{{ headings[current.status] }}</h1>
+  @if (problem()) {
+    <p class="notice" role="alert">{{ problem() }}</p>
+  }
+  <p role="status">
+    Status: <span class="status" [class]="current.status">{{ current.status }}</span>
+  </p>
+  <p class="muted">Order {{ current.id }}</p>
+  <p class="address">
+    {{ current.customerName }}, {{ current.shippingAddress }}<br />{{ current.customerEmail }}
+  </p>
+  <ul>
+    @for (item of current.items; track item.productId) {
+      <li class="line">
+        <strong>{{ item.productName }}</strong>
+        <span>{{ item.quantity }} × {{ item.unitPriceCents | money }}</span>
+        <strong>{{ item.lineTotalCents | money }}</strong>
+      </li>
+    }
+  </ul>
+  <app-totals [totals]="current" />
+  <div class="actions">
+    @if (current.status === pending) {
+      <button type="button" class="button secondary" [disabled]="isUpdating()" (click)="cancel()">
+        Cancel order
+      </button>
+      <button type="button" class="button" [disabled]="isUpdating()" (click)="pay()">
+        Simulate payment
+      </button>
+    } @else {
+      <a class="button" routerLink="/">Continue shopping</a>
+    }
+  </div>
+} @else if (isNotFound()) {
+  <h1>Order not found</h1>
+  <a class="button" routerLink="/">Browse products</a>
+} @else if (order.error()) {
+  <h1>Your order</h1>
+  <p class="notice" role="alert">We could not load the order.</p>
+  <button type="button" class="button" (click)="order.reload()">Try again</button>
+} @else {
+  <p class="muted" role="status">Loading your order…</p>
+}

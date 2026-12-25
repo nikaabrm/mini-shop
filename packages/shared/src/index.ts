@@ -1,4 +1,5 @@
 export * from './constants/cart.constants.js';
+export * from './constants/customer.constants.js';
 export * from './constants/pricing.constants.js';
 export * from './enums/error-code.enum.js';
 export * from './enums/order-status.enum.js';

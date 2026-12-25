@@ -1,4 +1,9 @@
-import type { CreateOrderRequest } from '@mini-shop/shared';
+import {
+  type CreateOrderRequest,
+  MAX_ADDRESS_LENGTH,
+  MAX_EMAIL_LENGTH,
+  MAX_NAME_LENGTH,
+} from '@mini-shop/shared';
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsEmail, IsInt, IsNotEmpty, IsString, IsUUID, MaxLength, Min } from 'class-validator';
@@ -16,20 +21,20 @@ export class CreateOrderRequestDto extends CartQuoteRequestDto implements Create
   @Trim()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(200)
+  @MaxLength(MAX_NAME_LENGTH)
   customerName: string;
 
   @ApiProperty({ example: 'anna@example.com' })
   @Trim()
   @IsEmail()
-  @MaxLength(320)
+  @MaxLength(MAX_EMAIL_LENGTH)
   customerEmail: string;
 
   @ApiProperty({ example: '12 Main Street' })
   @Trim()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(500)
+  @MaxLength(MAX_ADDRESS_LENGTH)
   shippingAddress: string;
 
   @ApiProperty({ example: 3300, description: 'The total the user saw at checkout.' })

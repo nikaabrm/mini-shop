@@ -1,0 +1,86 @@
+<h1>Checkout</h1>
+
+@if (cart.isEmpty()) {
+  <p class="muted">Your cart is empty.</p>
+  <a class="button browse" routerLink="/">Browse products</a>
+} @else {
+  @if (problem()) {
+    <p class="notice" role="alert">{{ problem() }}</p>
+  }
+  @if (pricing.hasFailed()) {
+    <p class="notice" role="alert">We could not load the total.</p>
+    <button type="button" class="button" (click)="pricing.reload()">Try again</button>
+  }
+  @if (pricing.hasShortage()) {
+    <p class="notice" role="alert">
+      Some products do not have enough stock. <a routerLink="/cart">Update your cart</a>
+    </p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="placeOrder()" novalidate>
+    <div class="fields">
+      <div>
+        <label for="name">Name</label>
+        <input
+          id="name"
+          formControlName="customerName"
+          autocomplete="name"
+          aria-describedby="name-error"
+          [attr.aria-invalid]="isInvalid('customerName')"
+        />
+        <p id="name-error" class="warning">
+          {{ isInvalid('customerName') ? 'Enter your name.' : '' }}
+        </p>
+      </div>
+      <div>
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="customerEmail"
+          autocomplete="email"
+          aria-describedby="email-error"
+          [attr.aria-invalid]="isInvalid('customerEmail')"
+        />
+        <p id="email-error" class="warning">
+          {{ isInvalid('customerEmail') ? 'Enter a valid email, like anna@example.com.' : '' }}
+        </p>
+      </div>
+      <div>
+        <label for="address">Address</label>
+        <input
+          id="address"
+          formControlName="shippingAddress"
+          autocomplete="street-address"
+          aria-describedby="address-error"
+          [attr.aria-invalid]="isInvalid('shippingAddress')"
+        />
+        <p id="address-error" class="warning">
+          {{ isInvalid('shippingAddress') ? 'Enter your address.' : '' }}
+        </p>
+      </div>
+    </div>
+
+    <section aria-label="Order summary">
+      @if (pricing.quote(); as quote) {
+        <ul>
+          @for (line of pricing.lines(); track line.productId) {
+            <li class="line">
+              <strong>{{ line.name }}</strong>
+              <span>{{ line.quantity }} × {{ line.unitPriceCents | money }}</span>
+              <strong>{{ line.lineTotalCents | money }}</strong>
+            </li>
+          }
+        </ul>
+        <app-totals [totals]="quote" />
+      } @else if (pricing.isLoading()) {
+        <p class="muted" role="status">Loading the total…</p>
+      }
+      <div class="actions">
+        <button type="submit" class="button" [disabled]="!canSubmit()">
+          {{ isPlacing() ? 'Placing order…' : 'Place order' }}
+        </button>
+      </div>
+    </section>
+  </form>
+}

@@ -1,0 +1,32 @@
+.browse {
+  margin-top: 16px;
+}
+
+form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 24px 48px;
+  align-items: start;
+}
+
+.fields {
+  display: grid;
+  gap: 16px;
+}
+
+label {
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--warn);
+}
