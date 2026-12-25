@@ -1,3 +1,17 @@
+# `docker compose up` runs the whole shop. Development starts only `db`, through `pnpm db:up`.
+
+x-api: &api
+  build:
+    context: .
+    target: api
+  environment:
+    # Inside Docker the database is always reached at db:5432.
+    DB_HOST: db
+    DB_PORT: 5432
+    DB_USER: ${DB_USER:-shop}
+    DB_PASSWORD: ${DB_PASSWORD:-shop}
+    DB_NAME: ${DB_NAME:-shop}
+
 services:
   db:
     image: postgres:17-alpine
@@ -14,6 +28,40 @@ services:
       interval: 2s
       timeout: 3s
       retries: 20
+
+  # Creates the tables and sample products, then exits. Existing data is kept.
+  setup:
+    <<: *api
+    command:
+      - sh
+      - -c
+      - >-
+        node node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js
+        && node dist/database/seeds/run-seed.js
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *api
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/api/health']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - '127.0.0.1:${WEB_PORT:-4200}:80'
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   db-data:
