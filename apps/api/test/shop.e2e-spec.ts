@@ -116,6 +116,10 @@ describe('products and cart', () => {
       ['a zero quantity', [{ productId: 1, quantity: 0 }]],
       ['a fractional quantity', [{ productId: 1, quantity: 1.5 }]],
       ['a quantity over the limit', [{ productId: 1, quantity: 100 }]],
+      [
+        'too many lines',
+        Array.from({ length: 51 }, (_, index) => ({ productId: index + 1, quantity: 1 })),
+      ],
       ['an id too large for the database', [{ productId: 2_147_483_648, quantity: 1 }]],
       [
         'the same product twice',

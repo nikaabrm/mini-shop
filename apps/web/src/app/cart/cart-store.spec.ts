@@ -4,6 +4,7 @@ import { CartStore } from './cart-store';
 
 describe('CartStore', () => {
   beforeEach(() => localStorage.clear());
+  afterEach(() => vi.restoreAllMocks());
 
   const createStore = () => TestBed.inject(CartStore);
 
@@ -47,6 +48,21 @@ describe('CartStore', () => {
     const checkoutId = cart.checkoutId();
     cart.add(1);
     expect(cart.checkoutId()).not.toBe(checkoutId);
+  });
+
+  it('never holds more than 99 of a product', () => {
+    const cart = createStore();
+    cart.setQuantity(1, 150);
+    expect(cart.quantityOf(1)).toBe(99);
+  });
+
+  it('still works when the browser does not allow saving', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'QuotaExceededError');
+    });
+    const cart = createStore();
+    cart.add(1);
+    expect(cart.count()).toBe(1);
   });
 
   it.each(['not json', '{}', '{"checkoutId":"a","items":[{"productId":1,"quantity":-1}]}'])(

@@ -64,6 +64,27 @@ describe('CheckoutPage', () => {
     expect(cart.count()).toBe(2);
   });
 
+  it('does not take an order while the total is unknown', async () => {
+    const newPage = render(CheckoutPage);
+    expect(newPage.button('Place order').disabled).toBe(true);
+    await newPage.respond('/api/cart/quote', {}, 500);
+    expect(newPage.button('Place order').disabled).toBe(true);
+
+    newPage.click('Try again');
+    await newPage.respond('/api/cart/quote', mugQuote(2));
+
+    expect(newPage.button('Place order').disabled).toBe(false);
+  });
+
+  it('says when a product was removed because it is no longer sold', async () => {
+    cart.add(99);
+    const newPage = render(CheckoutPage);
+    await newPage.respond('/api/cart/quote', { ...mugQuote(2), missingProductIds: [99] });
+
+    expect(newPage.text).toContain('no longer sold');
+    expect(cart.items()).toEqual([{ productId: mug.id, quantity: 2 }]);
+  });
+
   it('returns to the cart at once when the stock is already short', async () => {
     const latePage = render(CheckoutPage);
     expect(navigate()).not.toHaveBeenCalled();
