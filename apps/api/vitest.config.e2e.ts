@@ -5,6 +5,10 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
-    include: ['**/*.e2e-spec.ts'],
+    include: ['test/**/*.e2e-spec.ts'],
+    globalSetup: './test/support/global-setup.ts',
+    env: { DB_NAME: 'shop_test' },
+    // The files share one database, so they run one at a time.
+    fileParallelism: false,
   },
 });
