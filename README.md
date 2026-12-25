@@ -21,7 +21,7 @@ pnpm dev
 The defaults work as they are. To change a port or the database login, copy `.env.example` to `.env`.
 
 - Web: http://localhost:4200
-- API: http://localhost:3000/api/health
+- API documentation (Swagger): http://localhost:3000/api/docs
 
 ## Commands
 

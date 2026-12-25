@@ -2,9 +2,11 @@ packages:
   - apps/*
   - packages/*
 
-# These ship prebuilt binaries, so their install scripts are not needed.
+# Native packages ship prebuilt binaries and scarf only sends install analytics,
+# so none of these install scripts are needed.
 allowBuilds:
   '@parcel/watcher': false
+  '@scarf/scarf': false
   esbuild: false
   lmdb: false
   msgpackr-extract: false

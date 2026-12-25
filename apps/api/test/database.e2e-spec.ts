@@ -6,6 +6,7 @@ import { productSeeds } from '../src/database/seeds/products.seed.js';
 import { seedProducts } from '../src/database/seeds/seed-products.js';
 import { Order } from '../src/orders/order.entity.js';
 import { Product } from '../src/products/product.entity.js';
+import { resetDatabase } from './support/reset-database.js';
 
 describe('database', () => {
   let dataSource: DataSource;
@@ -15,8 +16,7 @@ describe('database', () => {
   });
 
   beforeEach(async () => {
-    await dataSource.query('TRUNCATE order_items, orders, products RESTART IDENTITY');
-    await seedProducts(dataSource);
+    await resetDatabase(dataSource);
   });
 
   afterAll(() => dataSource.destroy());
