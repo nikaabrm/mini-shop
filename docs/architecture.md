@@ -18,6 +18,7 @@ The browser only talks to one address. Whatever serves the web app passes `/api`
 | `apps/api/src/database`                  | Migrations, seeds, and the lists that register entities and migrations |
 | `apps/api/src/config/database.config.ts` | Database connection for the app, the TypeORM CLI and the tests         |
 | `apps/api/test`                          | End-to-end tests against a real PostgreSQL                             |
+| `apps/web/e2e`                           | Tests of the whole shop in a real browser                              |
 | `apps/web/src/app/pages/<page>`          | One folder per page: component, template, styles and test              |
 | `apps/web/src/app/cart`                  | Cart state, its storage in the browser, and the request for a quote    |
 | `apps/web/src/app/api`                   | Endpoint URLs and order requests                                       |

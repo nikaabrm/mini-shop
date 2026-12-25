@@ -15,6 +15,8 @@
     "format:check": "prettier --check .",
     "test": "pnpm -r run test",
     "test:e2e": "pnpm --filter api test:e2e",
+    "test:browser": "pnpm --filter @mini-shop/shared build && pnpm --filter web test:browser",
+    "test:browser:install": "pnpm --filter web test:browser:install",
     "db:up": "docker compose up -d --wait db",
     "db:down": "docker compose down",
     "db:migrate": "pnpm --filter api db:migrate",

@@ -5,17 +5,19 @@
     "ng": "ng",
     "dev": "ng serve",
     "build": "ng build",
-    "test": "ng test --watch=false"
+    "test": "ng test --watch=false",
+    "test:browser": "playwright test",
+    "test:browser:install": "playwright install chromium"
   },
   "private": true,
   "dependencies": {
-    "@mini-shop/shared": "workspace:*",
     "@angular/common": "^22.3.0",
     "@angular/compiler": "^22.3.0",
     "@angular/core": "^22.3.0",
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@mini-shop/shared": "workspace:*",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
@@ -23,6 +25,7 @@
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.0",
+    "@playwright/test": "^1.66.1",
     "jsdom": "^31.0.0",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0"

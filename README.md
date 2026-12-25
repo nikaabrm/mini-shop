@@ -48,11 +48,14 @@ Copy `.env.example` to `.env` to change a port: `DB_PORT` is the database (5432)
 ## Tests
 
 ```sh
-pnpm test       # unit tests of the API and the web app
-pnpm test:e2e   # API tests against a real PostgreSQL, which must be running
+pnpm test           # unit tests of the API and the web app
+pnpm test:e2e       # API tests against a real PostgreSQL
+pnpm test:browser   # the whole shop in a real browser
 ```
 
-The end-to-end tests rebuild their own `shop_test` database, so they never touch the development data. They cover the parts that are easiest to get wrong: many buyers competing for the last item, repeated checkouts, and paying and cancelling at the same moment.
+The last two need the database (`pnpm db:up`). They rebuild their own databases, so they never touch the development data. The browser tests also need a test browser, installed once with `pnpm test:browser:install`.
+
+The API tests cover the parts that are easiest to get wrong: many buyers competing for the last item, repeated checkouts, and paying and cancelling at the same moment. The browser tests cover the main path: buying, losing the last item to someone else, and cancelling.
 
 ## What it does
 

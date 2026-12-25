@@ -10,6 +10,7 @@
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+    "start:browser-test": "tsc -p tsconfig.build.json --outDir dist-test --declaration false --incremental false && node test/support/start-browser-test-api.ts",
     "dev": "nest start --watch",
     "db:migrate": "nest build && typeorm migration:run -d dist/database/data-source.js",
     "db:revert": "nest build && typeorm migration:revert -d dist/database/data-source.js",

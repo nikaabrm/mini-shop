@@ -5,7 +5,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['**/dist/', '**/coverage/', '**/.angular/']),
+  globalIgnores(['**/dist/', '**/dist-test/', '**/coverage/', '**/.angular/']),
   js.configs.recommended,
   {
     files: ['**/*.ts'],

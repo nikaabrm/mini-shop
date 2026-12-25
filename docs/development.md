@@ -13,11 +13,22 @@ The [README](../README.md#work-on-the-code) shows how to start. In short: only t
 | `pnpm format:check` | Checks the format without changing files                          |
 | `pnpm test`         | Runs the unit tests                                               |
 | `pnpm test:e2e`     | Runs the API tests; needs the database                            |
+| `pnpm test:browser` | Runs the browser tests; needs the database                        |
 | `pnpm db:setup`     | Starts the database, runs migrations and adds the sample products |
 | `pnpm db:up`        | Only starts the database                                          |
 | `pnpm db:down`      | Stops the containers and keeps the data                           |
 
 `pnpm db:setup` is safe to repeat: existing products and orders are kept. To start over with an empty database, run `docker compose down -v`, which **deletes all orders**, and then `pnpm db:setup`.
+
+## Which test to write
+
+| Test       | Where                         | Use it for                                                    |
+| ---------- | ----------------------------- | ------------------------------------------------------------- |
+| Web app    | `*.spec.ts` next to the code  | What a page shows and sends; the server's answers are made up |
+| API        | `apps/api/test/*.e2e-spec.ts` | Rules, stock, locking and errors, against a real PostgreSQL   |
+| Whole shop | `apps/web/e2e`                | Only the main path, because these tests are the slowest       |
+
+`pnpm test:browser` starts its own API (port 3100), web app (port 4300) and database, so `pnpm dev` can keep running. To watch it, run `pnpm test:browser --headed`. After a failure, `apps/web/test-results` holds a screenshot and a trace.
 
 ## Common changes
 
@@ -58,6 +69,7 @@ pnpm lint
 pnpm format:check
 pnpm test
 pnpm test:e2e
+pnpm test:browser
 ```
 
 - `pnpm build` replaces the output that a running `pnpm dev` uses. Stop it first.
