@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -16,7 +17,7 @@ const HEADINGS: Record<OrderStatus, string> = {
 
 @Component({
   selector: 'app-order-page',
-  imports: [MoneyPipe, RouterLink, Totals],
+  imports: [DatePipe, MoneyPipe, RouterLink, Totals],
   templateUrl: './order-page.html',
   styleUrl: './order-page.css',
 })

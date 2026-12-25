@@ -1,19 +1,23 @@
 import { type CreateOrderRequest, OrderStatus, type StockShortage } from '@mini-shop/shared';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import {
   DataSource,
   type EntityManager,
   type FindOptionsWhere,
   In,
   QueryFailedError,
+  Raw,
 } from 'typeorm';
 import { calculateTotals } from '../pricing/calculate-totals.ts';
 import { Product } from '../products/product.entity.ts';
 import { insufficientStock, invalidOrderStatus, priceChanged } from './order.errors.ts';
 import { CHECKOUT_ID_CONSTRAINT, Order } from './order.entity.ts';
+import { PAYMENT_WINDOW_MINUTES } from './orders.constants.ts';
 
 @Injectable()
 export class OrdersService {
+  private readonly logger = new Logger(OrdersService.name);
+
   constructor(private readonly dataSource: DataSource) {}
 
   async findOne(id: string): Promise<Order> {
@@ -64,6 +68,31 @@ export class OrdersService {
       }
     });
     return this.findOne(id);
+  }
+
+  /** Cancels orders that were not paid in time, so their products can be sold again. */
+  async cancelExpired(): Promise<void> {
+    const expired = await this.dataSource.manager.find(Order, {
+      select: { id: true },
+      where: {
+        status: OrderStatus.Pending,
+        // Compared inside the database, because its clock also set createdAt.
+        createdAt: Raw((column) => `${column} < now() - make_interval(mins => :minutes)`, {
+          minutes: PAYMENT_WINDOW_MINUTES,
+        }),
+      },
+    });
+    for (const { id } of expired) {
+      try {
+        await this.cancel(id);
+      } catch (error) {
+        // A conflict means the order was paid or cancelled a moment ago, which is fine.
+        // After any other failure the next run tries again, and the other orders still continue.
+        if (!(error instanceof ConflictException)) {
+          this.logger.error(`Could not cancel the expired order ${id}.`, error);
+        }
+      }
+    }
   }
 
   private async placeOrder(manager: EntityManager, request: CreateOrderRequest): Promise<Order> {

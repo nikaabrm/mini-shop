@@ -48,4 +48,7 @@ export class OrderResponseDto implements OrderResponse {
 
   @ApiProperty({ format: 'date-time' })
   createdAt: string;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  payBy: string | null;
 }

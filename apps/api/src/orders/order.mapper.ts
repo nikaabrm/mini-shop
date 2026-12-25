@@ -1,5 +1,6 @@
-import type { OrderResponse } from '@mini-shop/shared';
+import { type OrderResponse, OrderStatus } from '@mini-shop/shared';
 import type { Order } from './order.entity.ts';
+import { PAYMENT_WINDOW_MINUTES } from './orders.constants.ts';
 
 export function toOrderResponse(order: Order): OrderResponse {
   return {
@@ -19,5 +20,10 @@ export function toOrderResponse(order: Order): OrderResponse {
     shippingCents: order.shippingCents,
     totalCents: order.totalCents,
     createdAt: order.createdAt.toISOString(),
+    payBy: order.status === OrderStatus.Pending ? getPaymentDeadline(order).toISOString() : null,
   };
+}
+
+function getPaymentDeadline({ createdAt }: Order): Date {
+  return new Date(createdAt.getTime() + PAYMENT_WINDOW_MINUTES * 60_000);
 }

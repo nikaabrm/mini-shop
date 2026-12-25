@@ -29,4 +29,6 @@ export interface OrderResponse extends CartTotals {
   items: OrderItemResponse[];
   /** ISO 8601 */
   createdAt: string;
+  /** ISO 8601. A pending order is cancelled soon after this time; null for any other order. */
+  payBy: string | null;
 }

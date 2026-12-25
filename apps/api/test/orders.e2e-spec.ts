@@ -6,11 +6,13 @@ import {
   type OrderResponse,
   OrderStatus,
 } from '@mini-shop/shared';
-import type { INestApplication } from '@nestjs/common';
+import { type INestApplication, Logger } from '@nestjs/common';
+import { SchedulerRegistry } from '@nestjs/schedule';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import { Order } from '../src/orders/order.entity.ts';
+import { OrdersService } from '../src/orders/orders.service.ts';
 import { Product } from '../src/products/product.entity.ts';
 import { createTestApp } from './support/create-test-app.ts';
 import { resetDatabase } from './support/reset-database.ts';
@@ -34,6 +36,8 @@ describe('orders', () => {
     mug = await bySlug('ceramic-mug');
     bottle = await bySlug('water-bottle');
   });
+
+  afterEach(() => vi.restoreAllMocks());
 
   afterAll(() => app.close());
 
@@ -69,6 +73,17 @@ describe('orders', () => {
     return (await dataSource.getRepository(Product).findOneByOrFail({ id })).stock;
   }
 
+  async function statusOf(id: string): Promise<OrderStatus> {
+    return (await dataSource.getRepository(Order).findOneByOrFail({ id })).status;
+  }
+
+  /** Makes the order look as if it was placed this many minutes ago. */
+  async function age(id: string, minutes: number): Promise<void> {
+    const createdAt = new Date(Date.now() - minutes * 60_000);
+    await dataSource.getRepository(Order).update(id, { createdAt });
+  }
+
+  const cancelExpired = () => app.get(OrdersService).cancelExpired();
   const countOrders = () => dataSource.getRepository(Order).count();
   const statusCodes = (responses: { status: number }[]) =>
     responses.map(({ status }) => status).toSorted();
@@ -95,6 +110,35 @@ describe('orders', () => {
       });
       expect(await stockOf(mug)).toBe(1);
       await request(app.getHttpServer()).get(`/api/orders/${created.id}`).expect(200, created);
+    });
+
+    it('sells several products in one order, with free shipping from $100', async () => {
+      const items = [
+        { productId: lamp.id, quantity: 2 },
+        { productId: mug.id, quantity: 2 },
+      ];
+      const created = await createOrder(buildRequest(items, 10600));
+
+      expect(created).toMatchObject({
+        subtotalCents: 10600,
+        shippingCents: 0,
+        totalCents: 10600,
+      });
+      expect([await stockOf(lamp), await stockOf(mug)]).toEqual([6, 1]);
+    });
+
+    it('trims the customer details and does not reveal the checkoutId', async () => {
+      const created = await createOrder({
+        ...twoMugs(),
+        customerName: '  Anna Smith ',
+        customerEmail: ' anna@example.com ',
+      });
+
+      expect(created).toMatchObject({
+        customerName: 'Anna Smith',
+        customerEmail: 'anna@example.com',
+      });
+      expect(created).not.toHaveProperty('checkoutId');
     });
 
     it('changes nothing when one of the products is short', async () => {
@@ -159,6 +203,9 @@ describe('orders', () => {
       ['a blank address', { shippingAddress: '' }],
       ['a bad checkout id', { checkoutId: '1' }],
       ['an empty cart', { items: [] }],
+      ['a missing total', { expectedTotalCents: undefined }],
+      ['a price sent by the client', { items: [{ productId: 1, quantity: 1, unitPriceCents: 1 }] }],
+      ['a status sent by the client', { status: OrderStatus.Paid }],
     ])('refuses %s', async (_case, overrides) => {
       await post('', { ...twoMugs(), ...overrides }).expect(400);
     });
@@ -184,6 +231,28 @@ describe('orders', () => {
       expect(await stockOf(mug)).toBe(3);
     });
 
+    it('restores every product of a cancelled order', async () => {
+      const items = [
+        { productId: mug.id, quantity: 1 },
+        { productId: lamp.id, quantity: 3 },
+      ];
+      const { id } = await createOrder(buildRequest(items, 13100));
+
+      await post(`/${id}/cancel`).expect(200);
+
+      expect([await stockOf(lamp), await stockOf(mug)]).toEqual([8, 3]);
+    });
+
+    it('does not accept a payment for a cancelled order', async () => {
+      const { id } = await createOrder(twoMugs());
+      await post(`/${id}/cancel`).expect(200);
+
+      const payment = await post(`/${id}/pay`).expect(409);
+
+      expect(payment.body).toMatchObject({ code: ErrorCode.InvalidOrderStatus });
+      expect(await statusOf(id)).toBe(OrderStatus.Cancelled);
+    });
+
     it('does not cancel a paid order', async () => {
       const { id } = await createOrder(twoMugs());
       await post(`/${id}/pay`).expect(200);
@@ -198,6 +267,57 @@ describe('orders', () => {
       await post(`/${id}/pay`).expect(404);
       await post(`/${id}/cancel`).expect(404);
       await request(app.getHttpServer()).get('/api/orders/1').expect(400);
+    });
+  });
+
+  describe('payment deadline', () => {
+    it('tells until when a pending order can be paid', async () => {
+      const { id, createdAt, payBy } = await createOrder(twoMugs());
+      expect(Date.parse(payBy!) - Date.parse(createdAt)).toBe(15 * 60_000);
+
+      const paid = await post(`/${id}/pay`).expect(200);
+      expect(paid.body).toMatchObject({ payBy: null });
+    });
+
+    it('cancels an unpaid order after the deadline and restores its stock', async () => {
+      const { id } = await createOrder(twoMugs());
+      await age(id, 16);
+
+      // Runs the real scheduled job, so this also proves that it is registered.
+      const jobs = [...app.get(SchedulerRegistry).getCronJobs().values()];
+      await Promise.all(jobs.map((job) => job.fireOnTick()));
+
+      expect(await statusOf(id)).toBe(OrderStatus.Cancelled);
+      expect(await stockOf(mug)).toBe(3);
+    });
+
+    it('cancels the other expired orders when one of them fails', async () => {
+      const orders = [await createOrder(twoMugs()), await createOrder(lastBottle())];
+      await Promise.all(orders.map(({ id }) => age(id, 16)));
+      vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+      vi.spyOn(app.get(OrdersService), 'cancel').mockRejectedValueOnce(new Error('lost'));
+
+      await cancelExpired();
+      const statuses = await Promise.all(orders.map(({ id }) => statusOf(id)));
+      expect(statuses.toSorted()).toEqual([OrderStatus.Cancelled, OrderStatus.Pending]);
+
+      // The next run picks up the one that failed.
+      await cancelExpired();
+      expect([await stockOf(mug), await stockOf(bottle)]).toEqual([3, 1]);
+    });
+
+    it('leaves recent orders and paid orders alone', async () => {
+      const recent = await createOrder(lastBottle());
+      await age(recent.id, 14);
+      const paid = await createOrder(twoMugs());
+      await post(`/${paid.id}/pay`).expect(200);
+      await age(paid.id, 60);
+
+      await cancelExpired();
+
+      expect(await statusOf(recent.id)).toBe(OrderStatus.Pending);
+      expect(await statusOf(paid.id)).toBe(OrderStatus.Paid);
+      expect([await stockOf(bottle), await stockOf(mug)]).toEqual([0, 1]);
     });
   });
 
@@ -257,6 +377,27 @@ describe('orders', () => {
 
       expect(statusCodes(responses)).toEqual([200, 409]);
       expect(await stockOf(mug)).toBe(3);
+    });
+
+    it('restores stock only once when two servers cancel the same expired order', async () => {
+      const { id } = await createOrder(twoMugs());
+      await age(id, 16);
+
+      await Promise.all([cancelExpired(), cancelExpired()]);
+
+      expect(await statusOf(id)).toBe(OrderStatus.Cancelled);
+      expect(await stockOf(mug)).toBe(3);
+    });
+
+    it('lets only one of a late payment and the deadline win', async () => {
+      const { id } = await createOrder(twoMugs());
+      await age(id, 16);
+
+      const [payment] = await Promise.all([post(`/${id}/pay`), cancelExpired()]);
+
+      const isPaid = payment.status === 200;
+      expect(await statusOf(id)).toBe(isPaid ? OrderStatus.Paid : OrderStatus.Cancelled);
+      expect(await stockOf(mug)).toBe(isPaid ? 1 : 3);
     });
 
     it('lets only one of pay and cancel win', async () => {

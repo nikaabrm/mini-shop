@@ -54,5 +54,6 @@ export function mugOrder(status = OrderStatus.Pending): OrderResponse {
     shippingCents: 500,
     totalCents: 3300,
     createdAt: '2026-12-25T10:00:00.000Z',
+    payBy: status === OrderStatus.Pending ? '2026-12-25T10:15:00.000Z' : null,
   };
 }

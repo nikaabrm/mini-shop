@@ -7,6 +7,12 @@
   <p role="status">
     Status: <span class="status" [class]="current.status">{{ current.status }}</span>
   </p>
+  @if (current.payBy) {
+    <p>
+      Pay before <strong>{{ current.payBy | date: 'shortTime' }}</strong>, or the order will be
+      cancelled.
+    </p>
+  }
   <p class="muted">Order {{ current.id }}</p>
   <p class="address">
     {{ current.customerName }}, {{ current.shippingAddress }}<br />{{ current.customerEmail }}
